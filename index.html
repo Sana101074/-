@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>תרגול לקראת בוחן – כדור הארץ</title>
+  <style>
+    :root {
+      --bg: #f8faf9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #e2e8e6;
+      --sage: #dceae2;
+      --sage-strong: #5b826b;
+      --blue: #dce7f2;
+      --blue-strong: #4e7396;
+      --sand: #f3e4d7;
+      --sand-strong: #a66c42;
+      --ok-bg: #e7f4ec;
+      --ok-text: #1e5631;
+      --warn-bg: #fdf3e7;
+      --warn-text: #854d0e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Rubik", "Arial", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 20px 14px 48px;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header.top {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 6fr 5fr 2fr;
+      gap: 6px;
+    }
+
+    .seg {
+      display: flex;
+      gap: 3px;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e5e7eb;
+      padding: 2px;
+    }
+
+    .seg-step {
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.55);
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .seg[data-part="0"] .seg-step.done { background: var(--sage-strong); }
+    .seg[data-part="1"] .seg-step.done { background: var(--blue-strong); }
+    .seg[data-part="2"] .seg-step.done { background: var(--sand-strong); }
+    .seg-step.current { outline: 2px solid #111827; transform: scaleY(1.15); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+
+    .part-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .part-badge.p0 { background: var(--sage); color: #234230; }
+    .part-badge.p1 { background: var(--blue); color: #1e3a56; }
+    .part-badge.p2 { background: var(--sand); color: #643c1e; }
+
+    .speak-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .speak-btn:hover { background: #eef2f6; }
+    .speak-btn.speaking {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      font-weight: 600;
+    }
+
+    .reminder-box {
+      background: #f6f9f7;
+      border: 1px solid #d5e2da;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .reminder-box.p1 { background: #f3f7fb; border-color: #cfe0ef; }
+    .reminder-box.p2 { background: #fbf5ef; border-color: #ebd6c3; }
+
+    .reminder-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .opt-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1.02rem;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .opt-btn:hover { border-color: #64748b; background: #f8fafc; }
+    .opt-btn.selected { border-color: #2563eb; background: #eff6ff; font-weight: 600; }
+    .opt-btn.correct { border-color: #16a34a; background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
+    .opt-btn.wrong { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+
+    .match-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .match-layout { grid-template-columns: 1fr; }
+    }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-item {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      text-align: right;
+      font-size: 0.98rem;
+    }
+    .match-item.active { border-color: #2563eb; background: #eff6ff; font-weight: 600; }
+    .match-item.matched { border-color: #16a34a; background: var(--ok-bg); color: var(--ok-text); }
+    .match-item.error { border-color: #dc2626; background: #fef2f2; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: #1f2937;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #111827; }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 500;
+      display: none;
+    }
+    .feedback.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .feedback.warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      color: #78350f;
+      display: none;
+    }
+    .hint-box.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .svg-wrap {
+      text-align: center;
+      margin: 12px 0;
+    }
+    .svg-wrap svg {
+      max-width: 340px;
+      width: 100%;
+      height: auto;
+    }
+    .layer-zone { cursor: pointer; transition: opacity 0.15s; }
+    .layer-zone:hover { opacity: 0.85; }
+
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); padding: 4px 12px; border-radius: 999px; font-weight: 700; }
+    .pill-review { background: var(--warn-bg); color: var(--warn-text); padding: 4px 12px; border-radius: 999px; font-weight: 700; }
+
+    .tts-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="title-row">
+        <h1>תרגול לקראת בוחן – כדור הארץ</h1>
+        <button class="speak-btn" type="button" onclick="speakText('תרגול לקראת בוחן – כדור הארץ', this)">🔊 הקראה</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span id="progressLabel">מוכנים להתחלה</span>
+          <span id="ttsStatus" class="tts-status">הקראה בלחיצה בלבד</span>
+        </div>
+        <div class="seg-bar" id="segBar"></div>
+      </div>
+    </header>
+
+    <main id="stage"></main>
+  </div>
+
+  <script>
+    const PARTS = [
+      {
+        id: 0,
+        title: "פרק א׳: 4 הספרות",
+        badgeClass: "p0",
+        reminder: `
+          <strong>אטמוספרה (אוויר):</strong> האוויר, עננים, רוח, מזג אוויר. (תחילית: אטמו = אוויר/גז)<br/>
+          <strong>הידרוספרה (מים):</strong> כל המים בטבע – נחל, ים, אוקיינוס, אגם, קרחון. (תחילית: הידרו = מים)<br/>
+          <strong>גיאוספרה (קרקע וסלעים):</strong> הרים, סלעים, אדמה, חול, הרי געש. (תחילית: גיאו = קרקע/אדמה)<br/>
+          <strong>ביוספרה (יצורים חיים):</strong> עצים, צמחים, בעלי חיים, בני אדם. (תחילית: ביו = חיים)<br/>
+          <strong>השפעה הדדית:</strong> גשם חזק (הידרוספרה) סוחף אדמה (גיאוספרה); הר געש (גיאוספרה) מכסה צמחים באפר (ביוספרה); רוח (אטמוספרה) יוצרת גלים (הידרוספרה).
+        `,
+        questions: [
+          {
+            type: "multi_select",
+            targetCount: 4,
+            prompt: "בחרו את 4 הספרות של כדור הארץ מתוך הרשימה:",
+            hint: "חפשו את המילים שמייצגות מים, אוויר, אדמה וחיים. יש מסיח אחד בלבד.",
+            options: [
+              { label: "הִידְרוֹסְפֵרָה", correct: true },
+              { label: "אַטְמוֹסְפֵרָה", correct: true },
+              { label: "גֵּאוֹסְפֵרָה", correct: true },
+              { label: "בִּיּוֹסְפֵרָה", correct: true },
+              { label: "אִיקוֹנוֹסְפֵרָה", correct: false }
+            ]
+          },
+          {
+            type: "sub_mcqs",
+            prompt: "התאימו לכל תיאור את הספרה המתאימה:",
+            hint: "היעזרו בתחילית: אטמו = אוויר, הידרו = מים, גיאו = קרקע, ביו = חיים.",
+            items: [
+              { q: "עננים, רוח ואוויר", answer: "אטמוספרה", choices: ["אטמוספרה", "הידרוספרה", "ביוספרה"] },
+              { q: "נחלים, ימים וקרחונים", answer: "הידרוספרה", choices: ["הידרוספרה", "גיאוספרה", "אטמוספרה"] },
+              { q: "הרים, סלעים וחול", answer: "גיאוספרה", choices: ["גיאוספרה", "ביוספרה", "הידרוספרה"] },
+              { q: "עצים, בעלי חיים ובני אדם", answer: "ביוספרה", choices: ["ביוספרה", "גיאוספרה", "אטמוספרה"] }
+            ]
+          },
+          {
+            type: "match",
+            prompt: "חברו בנגיעה בין כל מושג לספרה שלו:",
+            hint: "מים = הידרוספרה, חיים = ביוספרה, קרקע = גיאוספרה, אוויר = אטמוספרה.",
+            pairs: [
+              { left: "עננים, רוח ואוויר", right: "אטמוספרה" },
+              { left: "נחלים וקרחונים", right: "הידרוספרה" },
+              { left: "עצים ובעלי חיים", right: "ביוספרה" },
+              { left: "הרים וסלעים", right: "גיאוספרה" }
+            ]
+          },
+          {
+            type: "mcq",
+            prompt: "יורד גשם חזק שמציף שביל עפר. אילו שתי ספרות פועלות כאן?",
+            hint: "המים נוגעים בקרקע.",
+            options: ["הידרוספרה וגיאוספרה", "אטמוספרה וביוספרה", "ביוספרה והידרוספרה"],
+            answer: "הידרוספרה וגיאוספרה"
+          },
+          {
+            type: "pair_select",
+            prompt: "הר געש מעלה אפר ומכסה צמחייה. בחרו את 2 הספרות המרכזיות:",
+            hint: "האפר מגיע מהאדמה ומכסה יצורים חיים.",
+            options: ["גיאוספרה", "ביוספרה", "אטמוספרה", "הידרוספרה"],
+            answerPair: ["גיאוספרה", "ביוספרה"]
+          },
+          {
+            type: "mcq",
+            prompt: "רוח חזקה גורמת לגלים גבוהים בים. אילו שתי ספרות פועלות כאן?",
+            hint: "הרוח היא חלק מהאוויר, והגלים הם חלק מהמים.",
+            options: ["אטמוספרה והידרוספרה", "גיאוספרה וביוספרה", "גיאוספרה והידרוספרה"],
+            answer: "אטמוספרה והידרוספרה"
+          }
+        ]
+      },
+      {
+        id: 1,
+        title: "פרק ב׳: מה משפיע על הנוף",
+        badgeClass: "p1",
+        reminder: `
+          הנוף משתנה בגלל <strong>תהליכים פנימיים</strong> (מבפנים, מתחת לקרקע – כמו רעידות אדמה והתפרצות געשית)
+          ובגלל <strong>תהליכים חיצוניים</strong> (מבחוץ מעל הקרקע – כמו רוח ומים).
+        `,
+        questions: [
+          {
+            type: "fill_two",
+            prompt: "השלימו את המילים החסרות במשפטים:",
+            hint: "הראשון מתחת לקרקע, השני מעל הקרקע.",
+            textBefore: "תהליכים ",
+            textMiddle: " כמו רעידת אדמה והתפרצות געשית יכולים לשנות את הנוף. גם תהליכים ",
+            textAfter: " כמו רוח ומים יכולים להשפיע על הנוף.",
+            bank: ["פנימיים", "חיצוניים"],
+            answers: ["פנימיים", "חיצוניים"]
+          },
+          {
+            type: "sub_mcqs",
+            prompt: "בחרו לכל תופעה את סוג התהליך המתאים:",
+            hint: "מה שקורה מתחת לאדמה הוא תהליך פנימי; רוח ומים הם תהליכים חיצוניים.",
+            items: [
+              { q: "רעידת אדמה", answer: "תהליך פנימי", choices: ["תהליך פנימי", "תהליך חיצוני"] },
+              { q: "התפרצות געשית", answer: "תהליך פנימי", choices: ["תהליך פנימי", "תהליך חיצוני"] },
+              { q: "זרימת נחל", answer: "תהליך חיצוני", choices: ["תהליך פנימי", "תהליך חיצוני"] },
+              { q: "רוח במדבר", answer: "תהליך חיצוני", choices: ["תהליך פנימי", "תהליך חיצוני"] }
+            ]
+          },
+          {
+            type: "mcq",
+            prompt: "רוח חזקה במדבר מעיפה חול ובונה דיונות. איזה סוג תהליך זה?",
+            hint: "הרוח פועלת מעל הקרקע, מבחוץ.",
+            options: ["תהליך חיצוני", "תהליך פנימי"],
+            answer: "תהליך חיצוני"
+          },
+          {
+            type: "mcq",
+            prompt: "לבה פורצת מתוך האדמה ובונה הר געש חדש. איזה סוג תהליך זה?",
+            hint: "הכוח שדוחף את הלבה מתחיל עמוק מתחת לקרקע.",
+            options: ["תהליך פנימי", "תהליך חיצוני"],
+            answer: "תהליך פנימי"
+          },
+          {
+            type: "mcq",
+            prompt: "מי גשמים זורמים במורד וסוחפים אדמה. איזה תהליך זה?",
+            hint: "הגשם מגיע מלמעלה ומשנה את פני השטח.",
+            options: ["תהליך חיצוני", "תהליך פנימי"],
+            answer: "תהליך חיצוני"
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "פרק ג׳: 3 שכבות כדור הארץ",
+        badgeClass: "p2",
+        reminder: `
+          לכדור הארץ 3 שכבות עיקריות – מבחוץ פנימה: <strong>קרום, מעטפת, גלעין</strong>.<br/>
+          הקרום הוא השכבה שעליה אנחנו חיים – היבשות והאוקיינוסים.<br/>
+          מתוך המעטפת עולה ומתפרצת החוצה הלבה במהלך התפרצות געשית.
+        `,
+        questions: [
+          {
+            type: "layer_match",
+            prompt: "התאימו בנגיעה את השכבות לאיור (1 = חיצוני, 2 = אמצעי, 3 = מרכז):",
+            hint: "לחצו על שם שכבה ואז על החלק המתאים באיור.",
+            labels: ["קרום", "מעטפת", "גלעין"],
+            mapping: { "קרום": "crust", "מעטפת": "mantle", "גלעין": "core" }
+          },
+          {
+            type: "mcq",
+            prompt: "באיזו שכבה נמצאים הבתים, הכבישים והמקום שבו אנחנו חיים?",
+            hint: "אנחנו עומדים על השכבה החיצונית ביותר.",
+            options: ["קרום", "מעטפת", "גלעין"],
+            answer: "קרום"
+          }
+        ]
+      }
+    ];
+
+    let screen = "intro";
+    let partIdx = 0;
+    let qIdx = 0;
+    let showReminderBeforePart = false;
+    let activeSpeakBtn = null;
+
+    const results = PARTS.map(p => p.questions.map(() => ({ attempted: false, firstTryClean: null, usedHint: false })));
+    const qState = {};
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prepareSpeechText(raw) {
+      return raw
+        .replace(/<[^>]+>/g, " ")
+        .replace(/[֑-ׇ]/g, "")
+        .replace(/גאוספרה/g, "גיאוספרה")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stopSpeech() {
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (e) {}
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove("speaking");
+        activeSpeakBtn = null;
+      }
+    }
+
+    function pickHebrewVoice() {
+      if (!window.speechSynthesis) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /he(-|_|$)/i.test(v.lang)) || null;
+    }
+
+    function speakText(raw, btn) {
+      const text = prepareSpeechText(raw);
+      if (!text) return;
+
+      if (activeSpeakBtn === btn && btn.classList.contains("speaking")) {
+        stopSpeech();
+        document.getElementById("ttsStatus").textContent = "ההקראה הופסקה";
+        return;
+      }
+
+      stopSpeech();
+      activeSpeakBtn = btn || null;
+      if (activeSpeakBtn) activeSpeakBtn.classList.add("speaking");
+
+      const statusEl = document.getElementById("ttsStatus");
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "הדפדפן אינו תומך בהקראה קולית";
+        if (activeSpeakBtn) activeSpeakBtn.classList.remove("speaking");
+        return;
+      }
+
+      const startUtterance = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "he-IL";
+        const voice = pickHebrewVoice();
+        if (voice) u.voice = voice;
+        u.rate = 0.95;
+
+        let finished = false;
+        const done = (msg) => {
+          if (finished) return;
+          finished = true;
+          if (activeSpeakBtn) activeSpeakBtn.classList.remove("speaking");
+          activeSpeakBtn = null;
+          statusEl.textContent = msg || "הקראה בלחיצה בלבד";
+        };
+
+        u.onend = () => done("ההקראה הסתיימה");
+        u.onerror = () => done("לא נמצא קול עברי במכשיר זה");
+
+        window._currentUtterance = u;
+        statusEl.textContent = voice ? "מקריא בעברית..." : "מנסה להקריא...";
+        window.speechSynthesis.speak(u);
+      };
+
+      setTimeout(startUtterance, 60);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => pickHebrewVoice();
+    }
+
+    function buildProgressBar() {
+      const bar = document.getElementById("segBar");
+      bar.innerHTML = "";
+      PARTS.forEach((p, pi) => {
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        seg.dataset.part = pi;
+        p.questions.forEach((_, qi) => {
+          const step = document.createElement("div");
+          step.className = "seg-step";
+          const r = results[pi][qi];
+          if (r.firstTryClean === true) step.classList.add("done");
+          if (screen === "quiz" && pi === partIdx && qi === qIdx) step.classList.add("current");
+          seg.appendChild(step);
+        });
+        bar.appendChild(seg);
+      });
+
+      const label = document.getElementById("progressLabel");
+      if (screen === "intro") label.textContent = "מסך פתיחה";
+      else if (screen === "summary") label.textContent = "סיכום התרגול";
+      else label.textContent = `${PARTS[partIdx].title} · שאלה ${qIdx + 1} מתוך ${PARTS[partIdx].questions.length}`;
+    }
+
+    function getQState(pi, qi, q) {
+      const key = `${pi}-${qi}`;
+      if (!qState[key]) {
+        if (q.type === "multi_select") {
+          qState[key] = { options: shuffle(q.options), selected: [] };
+        } else if (q.type === "sub_mcqs") {
+          qState[key] = {
+            items: shuffle(q.items).map(it => ({ ...it, choices: shuffle(it.choices), picked: null, ok: null }))
+          };
+        } else if (q.type === "match") {
+          qState[key] = {
+            lefts: shuffle(q.pairs.map(x => x.left)),
+            rights: shuffle(q.pairs.map(x => x.right)),
+            map: Object.fromEntries(q.pairs.map(x => [x.left, x.right])),
+            pickedLeft: null,
+            matchedLefts: []
+          };
+        } else if (q.type === "mcq") {
+          qState[key] = { options: shuffle(q.options), picked: null };
+        } else if (q.type === "pair_select") {
+          qState[key] = { options: shuffle(q.options), selected: [] };
+        } else if (q.type === "fill_two") {
+          qState[key] = { slots: [null, null], activeSlot: 0, bank: shuffle(q.bank) };
+        } else if (q.type === "layer_match") {
+          qState[key] = { labels: shuffle(q.labels), pickedLabel: null, matched: {} };
+        }
+      }
+      return qState[key];
+    }
+
+    function markAttempt(pi, qi, isCorrect) {
+      const r = results[pi][qi];
+      if (!r.attempted) {
+        r.attempted = true;
+        r.firstTryClean = Boolean(isCorrect && !r.usedHint);
+      }
+    }
+
+    function render() {
+      stopSpeech();
+      buildProgressBar();
+      const stage = document.getElementById("stage");
+      stage.innerHTML = "";
+
+      if (screen === "intro") {
+        stage.innerHTML = `
+          <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h2 style="margin:0;">הנושאים בהם יתמקד הבוחן:</h2>
+              <button class="speak-btn" type="button" onclick="speakText('הנושאים בהם יתמקד הבוחן: 1. 4 הספרות של כדור הארץ. 2. מה משפיע על הנוף. 3. 3 שכבות כדור הארץ.', this)">🔊</button>
+            </div>
+            <ol style="padding-right:20px;margin:14px 0 18px;">
+              <li><strong>4 הספרות</strong> – אוויר, מים, קרקע ויצורים חיים, ואיך הן משפיעות זו על זו.</li>
+              <li><strong>מה משפיע על הנוף</strong> – תהליכים פנימיים (מתחת לקרקע) ותהליכים חיצוניים (מעל הקרקע).</li>
+              <li><strong>3 שכבות כדור הארץ</strong> – קרום, מעטפת וגלעין, מהסדר החיצוני אל הפנימי.</li>
+            </ol>
+            <p style="color:var(--muted);margin-top:0;">אפשר לנסות שוב בכל שאלה, לפתוח רמז בעת הצורך, ולסיים ללא ציון.</p>
+            <button class="btn-primary" type="button" onclick="startQuiz(0, 0, true)">מתחילים בתרגול</button>
+          </section>
+        `;
+        return;
+      }
+
+      if (screen === "summary") {
+        const cardsHtml = PARTS.map((p, pi) => {
+          const allClean = results[pi].every(r => r.firstTryClean === true);
+          const statusHtml = allClean
+            ? `<span class="pill-ok">יודע את החומר</span>`
+            : `<span class="pill-review">כדאי לחזור על הפרק</span>`;
+          const btnHtml = allClean
+            ? `<button class="btn-secondary" type="button" onclick="startQuiz(${pi}, 0, true)">תרגול חוזר על הפרק</button>`
+            : `<button class="btn-primary" type="button" onclick="startQuiz(${pi}, 0, true)">חזרה על הפרק</button>`;
+          return `
+            <div class="summary-item">
+              <div>
+                <strong>${p.title}</strong><br/>
+                <span style="color:var(--muted);font-size:0.92rem;">${allClean ? "הצלחה בניסיון הראשון ללא רמז" : "היו שאלות שנדרשו להן ניסיון נוסף או רמז"}</span>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                ${statusHtml}
+                ${btnHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        stage.innerHTML = `
+          <section class="card">
+            <h2 style="margin-top:0;">כל הכבוד שסיימת!</h2>
+            <p style="color:var(--muted);">הנה תמונת מצב קצרה ללא ציון מספרי:</p>
+            ${cardsHtml}
+            <div class="actions-row">
+              <button class="btn-secondary" type="button" onclick="resetAll()">תרגול חוזר על הכל</button>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const part = PARTS[partIdx];
+      const q = part.questions[qIdx];
+      const st = getQState(partIdx, qIdx, q);
+      const r = results[partIdx][qIdx];
+
+      const card = document.createElement("section");
+      card.className = "card";
+
+      const badge = document.createElement("div");
+      badge.className = `part-badge ${part.badgeClass}`;
+      badge.textContent = part.title;
+      card.appendChild(badge);
+
+      if (showReminderBeforePart) {
+        const rem = document.createElement("div");
+        rem.className = `reminder-box ${part.badgeClass}`;
+        rem.innerHTML = `
+          <div class="reminder-head">
+            <span>כרטיס תזכורת לפרק</span>
+            <button class="speak-btn" type="button" data-rem>🔊 הקרא תזכורת</button>
+          </div>
+          <div class="rem-body">${part.reminder}</div>
+        `;
+        rem.querySelector("[data-rem]").addEventListener("click", (e) => speakText(part.reminder, e.currentTarget));
+        card.appendChild(rem);
+      }
+
+      const pRow = document.createElement("div");
+      pRow.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;";
+      const pEl = document.createElement("h2");
+      pEl.style.cssText = "margin:0;font-size:1.18rem;";
+      pEl.textContent = q.prompt;
+      const pSpeak = document.createElement("button");
+      pSpeak.className = "speak-btn";
+      pSpeak.type = "button";
+      pSpeak.textContent = "🔊";
+      pSpeak.addEventListener("click", () => speakText(q.prompt, pSpeak));
+      pRow.append(pEl, pSpeak);
+      card.appendChild(pRow);
+
+      const content = document.createElement("div");
+      const feedback = document.createElement("div");
+      feedback.className = "feedback";
+      const hintBox = document.createElement("div");
+      hintBox.className = "hint-box";
+      hintBox.innerHTML = `<span><strong>רמז:</strong> ${q.hint}</span><button class="speak-btn" type="button">🔊</button>`;
+      hintBox.querySelector("button").addEventListener("click", (e) => speakText(q.hint, e.currentTarget));
+
+      function showFeedback(ok, msg) {
+        feedback.className = `feedback show ${ok ? "ok" : "warn"}`;
+        feedback.innerHTML = `<span>${msg}</span><button class="speak-btn" type="button">🔊</button>`;
+        feedback.querySelector("button").addEventListener("click", (e) => speakText(msg, e.currentTarget));
+      }
+
+      if (q.type === "multi_select") {
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+        st.options.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn" + (st.selected.includes(opt.label) ? " selected" : "");
+          b.textContent = opt.label;
+          b.addEventListener("click", () => {
+            if (st.selected.includes(opt.label)) st.selected = st.selected.filter(x => x !== opt.label);
+            else st.selected.push(opt.label);
+            render();
+          });
+          grid.appendChild(b);
+        });
+        content.appendChild(grid);
+
+        const checkBtn = document.createElement("button");
+        checkBtn.className = "btn-primary";
+        checkBtn.type = "button";
+        checkBtn.style.marginTop = "12px";
+        checkBtn.textContent = "בדיקה";
+        checkBtn.addEventListener("click", () => {
+          const correctLabels = st.options.filter(o => o.correct).map(o => o.label);
+          const ok = st.selected.length === 4 && correctLabels.every(l => st.selected.includes(l));
+          markAttempt(partIdx, qIdx, ok);
+          showFeedback(ok, ok ? "מצוין! בחרת את 4 הספרות הנכונות." : "לא בדיוק. נסו לבחור את 4 הספרות ולהשאיר בחוץ את המסיח.");
+        });
+        content.appendChild(checkBtn);
+      }
+
+      if (q.type === "sub_mcqs") {
+        st.items.forEach((item, idx) => {
+          const box = document.createElement("div");
+          box.style.cssText = "border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;";
+          const title = document.createElement("div");
+          title.style.fontWeight = "600";
+          title.textContent = `${idx + 1}. ${item.q}`;
+          box.appendChild(title);
+
+          const g = document.createElement("div");
+          g.className = "options-grid";
+          item.choices.forEach(ch => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            if (item.picked === ch) btn.classList.add(ch === item.answer ? "correct" : "wrong");
+            btn.textContent = ch;
+            btn.addEventListener("click", () => {
+              item.picked = ch;
+              render();
+            });
+            g.appendChild(btn);
+          });
+          box.appendChild(g);
+
+          if (item.picked !== null) {
+            const mini = document.createElement("div");
+            mini.style.cssText = "margin-top:8px;font-size:0.92rem;font-weight:600;";
+            const okItem = item.picked === item.answer;
+            mini.style.color = okItem ? "var(--ok-text)" : "#991b1b";
+            mini.textContent = okItem ? "נכון!" : "לא מתאים, נסו שוב.";
+            box.appendChild(mini);
+          }
+
+          content.appendChild(box);
+        });
+
+        const checkSubBtn = document.createElement("button");
+        checkSubBtn.className = "btn-primary";
+        checkSubBtn.type = "button";
+        checkSubBtn.style.marginTop = "12px";
+        checkSubBtn.textContent = "בדיקת כל הסעיפים";
+        checkSubBtn.addEventListener("click", () => {
+          const allDone = st.items.every(x => x.picked !== null);
+          if (!allDone) {
+            showFeedback(false, "יש לבחור תשובה בכל הסעיפים לפני הבדיקה.");
+            return;
+          }
+          const allOk = st.items.every(x => x.picked === x.answer);
+          markAttempt(partIdx, qIdx, allOk);
+          showFeedback(allOk, allOk ? "מעולה! כל הסעיפים נכונים." : "יש סעיף שדורש ניסיון נוסף.");
+        });
+        content.appendChild(checkSubBtn);
+      }
+
+      if (q.type === "match") {
+        const layout = document.createElement("div");
+        layout.className = "match-layout";
+        const colL = document.createElement("div");
+        colL.className = "match-col";
+        const colR = document.createElement("div");
+        colR.className = "match-col";
+
+        st.lefts.forEach(l => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "match-item";
+          if (st.matchedLefts.includes(l)) b.classList.add("matched");
+          else if (st.pickedLeft === l) b.classList.add("active");
+          b.textContent = l;
+          b.addEventListener("click", () => {
+            if (st.matchedLefts.includes(l)) return;
+            st.pickedLeft = l;
+            render();
+          });
+          colL.appendChild(b);
+        });
+
+        st.rights.forEach(rVal => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "match-item";
+          const isMatched = st.matchedLefts.some(l => st.map[l] === rVal);
+          if (isMatched) b.classList.add("matched");
+          b.textContent = rVal;
+          b.addEventListener("click", () => {
+            if (!st.pickedLeft || isMatched) return;
+            const ok = st.map[st.pickedLeft] === rVal;
+            if (ok) {
+              st.matchedLefts.push(st.pickedLeft);
+              st.pickedLeft = null;
+              if (st.matchedLefts.length === q.pairs.length) {
+                markAttempt(partIdx, qIdx, true);
+                showFeedback(true, "כל הכבוד! כל ההתאמות נכונות.");
+              }
+            } else {
+              markAttempt(partIdx, qIdx, false);
+              b.classList.add("error");
+              showFeedback(false, "לא מתאים. נסו שוב.");
+              setTimeout(() => render(), 450);
+              return;
+            }
+            render();
+          });
+          colR.appendChild(b);
+        });
+
+        layout.append(colL, colR);
+        content.appendChild(layout);
+      }
+
+      if (q.type === "mcq") {
+        const g = document.createElement("div");
+        g.className = "options-grid";
+        st.options.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          if (st.picked === opt) b.classList.add(opt === q.answer ? "correct" : "wrong");
+          b.textContent = opt;
+          b.addEventListener("click", () => {
+            st.picked = opt;
+            const ok = opt === q.answer;
+            markAttempt(partIdx, qIdx, ok);
+            showFeedback(ok, ok ? "נכון מאוד!" : "אפשר לנסות שוב.");
+            render();
+          });
+          g.appendChild(b);
+        });
+        content.appendChild(g);
+      }
+
+      if (q.type === "pair_select") {
+        const g = document.createElement("div");
+        g.className = "options-grid";
+        st.options.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn" + (st.selected.includes(opt) ? " selected" : "");
+          b.textContent = opt;
+          b.addEventListener("click", () => {
+            if (st.selected.includes(opt)) st.selected = st.selected.filter(x => x !== opt);
+            else if (st.selected.length < 2) st.selected.push(opt);
+            else st.selected = [st.selected[1], opt];
+            render();
+          });
+          g.appendChild(b);
+        });
+        content.appendChild(g);
+
+        const check = document.createElement("button");
+        check.className = "btn-primary";
+        check.type = "button";
+        check.style.marginTop = "12px";
+        check.textContent = "בדיקה";
+        check.addEventListener("click", () => {
+          const ok = st.selected.length === 2 && q.answerPair.every(x => st.selected.includes(x));
+          markAttempt(partIdx, qIdx, ok);
+          showFeedback(ok, ok ? "מדויק! אלה שתי הספרות שמשפיעות זו על זו." : "נסו לבחור שוב 2 ספרות.");
+        });
+        content.appendChild(check);
+      }
+
+      if (q.type === "fill_two") {
+        const sentence = document.createElement("p");
+        sentence.style.fontSize = "1.08rem";
+        const s1 = document.createElement("button");
+        s1.type = "button";
+        s1.className = "btn-secondary";
+        s1.textContent = st.slots[0] || "_____";
+        s1.addEventListener("click", () => { st.activeSlot = 0; render(); });
+
+        const s2 = document.createElement("button");
+        s2.type = "button";
+        s2.className = "btn-secondary";
+        s2.textContent = st.slots[1] || "_____";
+        s2.addEventListener("click", () => { st.activeSlot = 1; render(); });
+
+        sentence.append(q.textBefore, s1, q.textMiddle, s2, q.textAfter);
+        content.appendChild(sentence);
+
+        const bank = document.createElement("div");
+        bank.className = "options-grid";
+        st.bank.forEach(w => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          b.textContent = w;
+          b.addEventListener("click", () => {
+            st.slots[st.activeSlot] = w;
+            st.activeSlot = st.activeSlot === 0 ? 1 : 0;
+            render();
+          });
+          bank.appendChild(b);
+        });
+        content.appendChild(bank);
+
+        const checkFillBtn = document.createElement("button");
+        checkFillBtn.className = "btn-primary";
+        checkFillBtn.type = "button";
+        checkFillBtn.style.marginTop = "12px";
+        checkFillBtn.textContent = "בדיקה";
+        checkFillBtn.addEventListener("click", () => {
+          if (!st.slots[0] || !st.slots[1]) {
+            showFeedback(false, "יש למלא את שני המקומות החסרים לפני הבדיקה.");
+            return;
+          }
+          const ok = st.slots[0] === q.answers[0] && st.slots[1] === q.answers[1];
+          markAttempt(partIdx, qIdx, ok);
+          showFeedback(ok, ok ? "מצוין! המשפטים הושלמו נכון." : "בדקו מה מתחת לקרקע ומה מעל הקרקע.");
+        });
+        content.appendChild(checkFillBtn);
+      }
+
+      if (q.type === "layer_match") {
+        const lblRow = document.createElement("div");
+        lblRow.className = "options-grid";
+        st.labels.forEach(lbl => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn";
+          const done = Object.values(st.matched).includes(lbl);
+          if (done) b.classList.add("correct");
+          else if (st.pickedLabel === lbl) b.classList.add("selected");
+          b.textContent = lbl;
+          b.addEventListener("click", () => {
+            if (done) return;
+            st.pickedLabel = lbl;
+            render();
+          });
+          lblRow.appendChild(b);
+        });
+        content.appendChild(lblRow);
+
+        const svgWrap = document.createElement("div");
+        svgWrap.className = "svg-wrap";
+        svgWrap.innerHTML = `
+          <svg viewBox="0 0 360 270" aria-label="חתך 3 שכבות כדור הארץ">
+            <circle cx="180" cy="135" r="112" fill="#8b5a2b" stroke="#1f2937" stroke-width="3" class="layer-zone" data-layer="crust"/>
+            <circle cx="180" cy="135" r="96" fill="#dc2626" stroke="#1f2937" stroke-width="2.5" class="layer-zone" data-layer="mantle"/>
+            <circle cx="180" cy="135" r="46" fill="#facc15" stroke="#1f2937" stroke-width="2.5" class="layer-zone" data-layer="core"/>
+            <text x="180" y="39" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">1</text>
+            <text x="180" y="76" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">2</text>
+            <text x="180" y="140" text-anchor="middle" fill="#1f2937" font-size="15" font-weight="bold">3</text>
+          </svg>
+        `;
+        svgWrap.querySelectorAll(".layer-zone").forEach(zone => {
+          zone.addEventListener("click", () => {
+            if (!st.pickedLabel) return;
+            const layer = zone.dataset.layer;
+            const ok = q.mapping[st.pickedLabel] === layer;
+            if (ok) {
+              st.matched[layer] = st.pickedLabel;
+              st.pickedLabel = null;
+              if (Object.keys(st.matched).length === 3) {
+                markAttempt(partIdx, qIdx, true);
+                showFeedback(true, "נהדר! התאמת את כל 3 השכבות.");
+              }
+            } else {
+              markAttempt(partIdx, qIdx, false);
+              showFeedback(false, "לא השכבה הזו. נסו שוב.");
+            }
+            render();
+          });
+        });
+        content.appendChild(svgWrap);
+
+        const statusLine = document.createElement("div");
+        statusLine.style.fontSize = "0.95rem";
+        statusLine.textContent = `הותאמו: 1 (קרום): ${st.matched.crust || "—"} · 2 (מעטפת): ${st.matched.mantle || "—"} · 3 (גלעין): ${st.matched.core || "—"}`;
+        content.appendChild(statusLine);
+      }
+
+      card.append(content, hintBox, feedback);
+
+      const actions = document.createElement("div");
+      actions.className = "actions-row";
+
+      const hintBtn = document.createElement("button");
+      hintBtn.type = "button";
+      hintBtn.className = "btn-secondary";
+      hintBtn.textContent = "💡 רמז";
+      hintBtn.addEventListener("click", () => {
+        r.usedHint = true;
+        if (r.attempted) r.firstTryClean = false;
+        hintBox.classList.add("show");
+      });
+
+      const remBtn = document.createElement("button");
+      remBtn.type = "button";
+      remBtn.className = "btn-secondary";
+      remBtn.textContent = "תזכורת קצרה";
+      remBtn.addEventListener("click", () => {
+        showReminderBeforePart = !showReminderBeforePart;
+        render();
+      });
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn-primary";
+      const isLast = partIdx === PARTS.length - 1 && qIdx === part.questions.length - 1;
+      nextBtn.textContent = isLast ? "למסך הסיכום" : "לשאלה הבאה";
+      nextBtn.addEventListener("click", () => {
+        showReminderBeforePart = false;
+        if (qIdx < part.questions.length - 1) {
+          qIdx += 1;
+        } else if (partIdx < PARTS.length - 1) {
+          partIdx += 1;
+          qIdx = 0;
+          showReminderBeforePart = true;
+        } else {
+          screen = "summary";
+        }
+        render();
+      });
+
+      actions.append(hintBtn, remBtn, nextBtn);
+      card.appendChild(actions);
+      stage.appendChild(card);
+    }
+
+    function startQuiz(pi, qi, withReminder) {
+      screen = "quiz";
+      partIdx = pi;
+      qIdx = qi;
+      showReminderBeforePart = Boolean(withReminder);
+      PARTS[pi].questions.forEach((_, idx) => {
+        delete qState[`${pi}-${idx}`];
+        results[pi][idx] = { attempted: false, firstTryClean: null, usedHint: false };
+      });
+      render();
+    }
+
+    function resetAll() {
+      Object.keys(qState).forEach(k => delete qState[k]);
+      PARTS.forEach((p, pi) => {
+        p.questions.forEach((_, qi) => {
+          results[pi][qi] = { attempted: false, firstTryClean: null, usedHint: false };
+        });
+      });
+      screen = "intro";
+      partIdx = 0;
+      qIdx = 0;
+      showReminderBeforePart = false;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
